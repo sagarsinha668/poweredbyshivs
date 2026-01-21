@@ -75,9 +75,24 @@ export interface AnalyzeResponse {
   error?: string;
 }
 
-export async function analyzeBrand(brandName: string, instagramHandle?: string): Promise<AnalyzeResponse> {
+export interface InstagramData {
+  username: string;
+  fullName?: string;
+  bio?: string;
+  followerCount?: number;
+  followingCount?: number;
+  postCount?: number;
+  isVerified?: boolean;
+  engagementRate?: number;
+}
+
+export async function analyzeBrand(
+  brandName: string, 
+  instagramHandle?: string,
+  instagramData?: InstagramData
+): Promise<AnalyzeResponse> {
   const { data, error } = await supabase.functions.invoke<AnalyzeResponse>("analyze-brand", {
-    body: { brandName, instagramHandle },
+    body: { brandName, instagramHandle, instagramData },
   });
 
   if (error) {

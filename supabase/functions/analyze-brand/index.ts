@@ -11,7 +11,7 @@ serve(async (req) => {
   }
 
   try {
-    const { brandName, instagramHandle } = await req.json();
+    const { brandName, instagramHandle, instagramData } = await req.json();
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     
     if (!LOVABLE_API_KEY) {
@@ -19,6 +19,24 @@ serve(async (req) => {
     }
 
     const brandIdentifier = instagramHandle || brandName;
+    
+    // Build context from real Instagram data if available
+    let instagramContext = "";
+    if (instagramData) {
+      instagramContext = `
+REAL INSTAGRAM DATA (use this for accurate analysis):
+- Username: @${instagramData.username}
+- Full Name: ${instagramData.fullName || "Unknown"}
+- Followers: ${instagramData.followerCount?.toLocaleString() || "Unknown"}
+- Following: ${instagramData.followingCount?.toLocaleString() || "Unknown"}
+- Posts: ${instagramData.postCount?.toLocaleString() || "Unknown"}
+- Verified: ${instagramData.isVerified ? "Yes" : "No"}
+- Estimated Engagement Rate: ${instagramData.engagementRate?.toFixed(1) || "Unknown"}%
+- Bio: ${instagramData.bio || "Not available"}
+
+Use this real data to provide more accurate and specific recommendations.
+`;
+    }
 
     const systemPrompt = `You are a senior digital marketing manager with 15+ years of experience in Instagram marketing, brand strategy, and competitive analysis. You provide detailed, actionable insights based on your deep expertise.
 
@@ -117,6 +135,10 @@ Always structure your response as valid JSON with the following format:
 
 IMPORTANT: Generate exactly 30 entries in the contentCalendar, with a strategic mix of approximately 10 static posts, 10 carousels, and 10 reels. Each entry should address specific content gaps identified in the analysis and be tailored to the brand's industry and audience.`;
 
+    const userPrompt = `Analyze the Instagram brand: "${brandIdentifier}". Provide a comprehensive digital marketing analysis as a senior marketing manager would present to a client. Consider the brand's likely industry, target audience, and competitive landscape. Return your analysis as the JSON structure specified.
+
+${instagramContext}`;
+
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -127,10 +149,7 @@ IMPORTANT: Generate exactly 30 entries in the contentCalendar, with a strategic 
         model: "google/gemini-3-flash-preview",
         messages: [
           { role: "system", content: systemPrompt },
-          { 
-            role: "user", 
-            content: `Analyze the Instagram brand: "${brandIdentifier}". Provide a comprehensive digital marketing analysis as a senior marketing manager would present to a client. Consider the brand's likely industry, target audience, and competitive landscape. Return your analysis as the JSON structure specified.` 
-          },
+          { role: "user", content: userPrompt },
         ],
         temperature: 0.7,
       }),
