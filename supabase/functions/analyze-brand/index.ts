@@ -30,6 +30,7 @@ When analyzing a brand, you provide comprehensive analysis covering:
 5. Growth Strategy - 90-day actionable roadmap
 6. Engagement Optimization - How to improve engagement rates
 7. Scope of Work - What services/deliverables would help this brand
+8. 30-Day Content Calendar - A strategic mix of static posts, carousels, and reels addressing content gaps
 
 Always structure your response as valid JSON with the following format:
 {
@@ -79,8 +80,42 @@ Always structure your response as valid JSON with the following format:
       {"service": "Community Management", "description": "what it includes", "priority": "Medium"}
     ],
     "estimatedTimeline": "3-6 months for full implementation"
+  },
+  "contentCalendar": {
+    "title": "30-Day Content Calendar",
+    "entries": [
+      {
+        "day": 1,
+        "type": "static",
+        "idea": "Brand introduction post",
+        "hook": "Did you know that...",
+        "imageCopy": "Text overlay for the image",
+        "caption": "Full caption with CTA",
+        "hashtags": ["#hashtag1", "#hashtag2", "#hashtag3"]
+      },
+      {
+        "day": 2,
+        "type": "carousel",
+        "idea": "Educational carousel about...",
+        "hook": "5 secrets nobody tells you about...",
+        "imageCopy": "Slide 1: Hook | Slide 2-4: Tips | Slide 5: CTA",
+        "caption": "Full caption explaining the carousel",
+        "hashtags": ["#hashtag1", "#hashtag2"]
+      },
+      {
+        "day": 3,
+        "type": "reel",
+        "idea": "Behind the scenes or trending audio",
+        "hook": "Stop scrolling if you...",
+        "reelCopy": "On-screen text and script outline",
+        "caption": "Engaging caption for the reel",
+        "hashtags": ["#hashtag1", "#hashtag2"]
+      }
+    ]
   }
-}`;
+}
+
+IMPORTANT: Generate exactly 30 entries in the contentCalendar, with a strategic mix of approximately 10 static posts, 10 carousels, and 10 reels. Each entry should address specific content gaps identified in the analysis and be tailored to the brand's industry and audience.`;
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",

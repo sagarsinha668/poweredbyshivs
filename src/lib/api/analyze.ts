@@ -1,5 +1,16 @@
 import { supabase } from "@/integrations/supabase/client";
 
+export interface ContentCalendarEntry {
+  day: number;
+  type: "static" | "carousel" | "reel";
+  idea: string;
+  hook: string;
+  imageCopy?: string;
+  reelCopy?: string;
+  caption: string;
+  hashtags: string[];
+}
+
 export interface BrandAnalysis {
   brandSummary: string;
   contentGap: {
@@ -49,6 +60,10 @@ export interface BrandAnalysis {
       priority: string;
     }>;
     estimatedTimeline: string;
+  };
+  contentCalendar?: {
+    title: string;
+    entries: ContentCalendarEntry[];
   };
   rawAnalysis?: string;
 }
