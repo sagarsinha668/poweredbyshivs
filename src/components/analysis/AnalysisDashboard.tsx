@@ -6,6 +6,7 @@ import { CompetitorCard } from "./CompetitorCard";
 import { GrowthStrategyCard } from "./GrowthStrategyCard";
 import { EngagementCard } from "./EngagementCard";
 import { ScopeOfWorkCard } from "./ScopeOfWorkCard";
+import { ContentCalendarCard } from "./ContentCalendarCard";
 import { Badge } from "@/components/ui/badge";
 import { Instagram, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -73,6 +74,7 @@ export function AnalysisDashboard({ analysis, brandName, onReset }: AnalysisDash
         {analysis.competitors && <CompetitorCard data={analysis.competitors} delay={600} />}
         {analysis.engagementOptimization && <EngagementCard data={analysis.engagementOptimization} delay={700} />}
         {analysis.scopeOfWork && <ScopeOfWorkCard data={analysis.scopeOfWork} delay={800} />}
+        {analysis.contentCalendar && <ContentCalendarCard data={analysis.contentCalendar} delay={900} />}
       </div>
     </div>
   );
