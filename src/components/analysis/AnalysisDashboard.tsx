@@ -1,4 +1,4 @@
-import { BrandAnalysis } from "@/lib/api/analyze";
+import { BrandAnalysis, InstagramData } from "@/lib/api/analyze";
 import { ContentGapCard } from "./ContentGapCard";
 import { KeywordGapCard } from "./KeywordGapCard";
 import { SwotCard } from "./SwotCard";
@@ -7,6 +7,7 @@ import { GrowthStrategyCard } from "./GrowthStrategyCard";
 import { EngagementCard } from "./EngagementCard";
 import { ScopeOfWorkCard } from "./ScopeOfWorkCard";
 import { ContentCalendarCard } from "./ContentCalendarCard";
+import { InstagramProfileCard } from "./InstagramProfileCard";
 import { Badge } from "@/components/ui/badge";
 import { Instagram, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,10 +15,11 @@ import { Button } from "@/components/ui/button";
 interface AnalysisDashboardProps {
   analysis: BrandAnalysis;
   brandName: string;
+  instagramData?: InstagramData;
   onReset: () => void;
 }
 
-export function AnalysisDashboard({ analysis, brandName, onReset }: AnalysisDashboardProps) {
+export function AnalysisDashboard({ analysis, brandName, instagramData, onReset }: AnalysisDashboardProps) {
   // If we only have raw analysis, show it
   if (analysis.rawAnalysis) {
     return (
@@ -64,6 +66,9 @@ export function AnalysisDashboard({ analysis, brandName, onReset }: AnalysisDash
           <p className="text-foreground/90 leading-relaxed">{analysis.brandSummary}</p>
         </div>
       )}
+
+      {/* Instagram Profile Data */}
+      {instagramData && <InstagramProfileCard data={instagramData} delay={150} />}
 
       {/* Analysis Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

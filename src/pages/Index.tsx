@@ -1,20 +1,48 @@
 import { useState } from "react";
 import { BrandInput } from "@/components/BrandInput";
 import { AnalysisDashboard } from "@/components/analysis/AnalysisDashboard";
-import { analyzeBrand, BrandAnalysis } from "@/lib/api/analyze";
+import { analyzeBrand, BrandAnalysis, InstagramData } from "@/lib/api/analyze";
+import { scrapeInstagramProfile } from "@/lib/api/instagram";
 import { useToast } from "@/hooks/use-toast";
 import { Instagram, TrendingUp, Target, Users, Sparkles } from "lucide-react";
 
 const Index = () => {
   const [isLoading, setIsLoading] = useState(false);
+  const [loadingMessage, setLoadingMessage] = useState("");
   const [analysis, setAnalysis] = useState<BrandAnalysis | null>(null);
   const [brandName, setBrandName] = useState("");
+  const [instagramData, setInstagramData] = useState<InstagramData | undefined>();
   const { toast } = useToast();
 
   const handleAnalyze = async (name: string, handle?: string) => {
     setIsLoading(true);
+    setLoadingMessage("Initializing analysis...");
+    
     try {
-      const result = await analyzeBrand(name, handle);
+      let scrapedData: InstagramData | undefined;
+      
+      // Try to scrape real Instagram data if a handle is provided
+      if (handle) {
+        setLoadingMessage("Fetching live Instagram data...");
+        try {
+          const scrapeResult = await scrapeInstagramProfile(handle);
+          if (scrapeResult.success && scrapeResult.data) {
+            scrapedData = scrapeResult.data;
+            setInstagramData(scrapedData);
+            toast({
+              title: "Instagram Data Fetched",
+              description: `Found @${scrapeResult.data.username} with ${scrapeResult.data.followerCount?.toLocaleString() || "unknown"} followers`,
+            });
+          }
+        } catch (scrapeError) {
+          console.warn("Could not scrape Instagram data:", scrapeError);
+          // Continue with analysis even if scraping fails
+        }
+      }
+
+      setLoadingMessage("Running AI analysis...");
+      const result = await analyzeBrand(name, handle, scrapedData);
+      
       if (result.success && result.analysis) {
         setAnalysis(result.analysis);
         setBrandName(result.brandName);
@@ -34,18 +62,25 @@ const Index = () => {
       });
     } finally {
       setIsLoading(false);
+      setLoadingMessage("");
     }
   };
 
   const handleReset = () => {
     setAnalysis(null);
     setBrandName("");
+    setInstagramData(undefined);
   };
 
   if (analysis) {
     return (
       <div className="min-h-screen bg-background p-6 md:p-10">
-        <AnalysisDashboard analysis={analysis} brandName={brandName} onReset={handleReset} />
+        <AnalysisDashboard 
+          analysis={analysis} 
+          brandName={brandName} 
+          instagramData={instagramData}
+          onReset={handleReset} 
+        />
       </div>
     );
   }
