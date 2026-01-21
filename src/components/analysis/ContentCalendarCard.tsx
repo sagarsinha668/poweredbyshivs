@@ -1,10 +1,14 @@
 import { ContentCalendarEntry } from "@/lib/api/analyze";
 import { AnalysisCard } from "./AnalysisCard";
-import { Calendar, Image, Layers, Video, Copy, Hash, Lightbulb, MessageSquare } from "lucide-react";
+import { Calendar, Image, Layers, Video, Copy, Hash, Lightbulb, MessageSquare, Download, FileText } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
 
 interface ContentCalendarCardProps {
   data: {
@@ -117,9 +121,119 @@ function CalendarEntry({ entry }: { entry: ContentCalendarEntry }) {
 }
 
 export function ContentCalendarCard({ data, delay = 0 }: ContentCalendarCardProps) {
+  const { toast } = useToast();
   const staticPosts = data.entries.filter((e) => e.type === "static");
   const carousels = data.entries.filter((e) => e.type === "carousel");
   const reels = data.entries.filter((e) => e.type === "reel");
+
+  const exportToCSV = () => {
+    const headers = ["Day", "Type", "Idea", "Hook", "Image Copy", "Reel Copy", "Caption", "Hashtags"];
+    const rows = data.entries
+      .sort((a, b) => a.day - b.day)
+      .map((entry) => [
+        entry.day.toString(),
+        entry.type,
+        `"${entry.idea.replace(/"/g, '""')}"`,
+        `"${entry.hook.replace(/"/g, '""')}"`,
+        `"${(entry.imageCopy || "").replace(/"/g, '""')}"`,
+        `"${(entry.reelCopy || "").replace(/"/g, '""')}"`,
+        `"${entry.caption.replace(/"/g, '""')}"`,
+        `"${entry.hashtags.join(" ")}"`,
+      ]);
+
+    const csvContent = [headers.join(","), ...rows.map((row) => row.join(","))].join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "content-calendar.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+
+    toast({
+      title: "CSV Exported",
+      description: "Content calendar has been downloaded as CSV.",
+    });
+  };
+
+  const exportToPDF = () => {
+    const doc = new jsPDF();
+    
+    // Title
+    doc.setFontSize(20);
+    doc.text("30-Day Content Calendar", 14, 22);
+    
+    // Summary
+    doc.setFontSize(10);
+    doc.text(`Static: ${staticPosts.length} | Carousels: ${carousels.length} | Reels: ${reels.length}`, 14, 30);
+
+    // Table data
+    const tableData = data.entries
+      .sort((a, b) => a.day - b.day)
+      .map((entry) => [
+        entry.day.toString(),
+        entry.type.charAt(0).toUpperCase() + entry.type.slice(1),
+        entry.idea.substring(0, 40) + (entry.idea.length > 40 ? "..." : ""),
+        entry.hook.substring(0, 30) + (entry.hook.length > 30 ? "..." : ""),
+        entry.hashtags.slice(0, 3).join(" "),
+      ]);
+
+    autoTable(doc, {
+      head: [["Day", "Type", "Idea", "Hook", "Hashtags"]],
+      body: tableData,
+      startY: 35,
+      styles: { fontSize: 8, cellPadding: 2 },
+      headStyles: { fillColor: [20, 184, 166] },
+      alternateRowStyles: { fillColor: [240, 240, 240] },
+    });
+
+    // Detailed entries on new pages
+    let yPos = (doc as jsPDF & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY || 35;
+    
+    data.entries.sort((a, b) => a.day - b.day).forEach((entry, index) => {
+      if (yPos > 250 || index === 0) {
+        doc.addPage();
+        yPos = 20;
+      }
+
+      doc.setFontSize(12);
+      doc.setFont("helvetica", "bold");
+      doc.text(`Day ${entry.day} - ${entry.type.charAt(0).toUpperCase() + entry.type.slice(1)}`, 14, yPos);
+      yPos += 7;
+
+      doc.setFontSize(9);
+      doc.setFont("helvetica", "normal");
+      
+      doc.text(`Idea: ${entry.idea}`, 14, yPos, { maxWidth: 180 });
+      yPos += doc.getTextDimensions(entry.idea, { maxWidth: 180 }).h + 4;
+      
+      doc.text(`Hook: "${entry.hook}"`, 14, yPos, { maxWidth: 180 });
+      yPos += doc.getTextDimensions(entry.hook, { maxWidth: 180 }).h + 4;
+
+      if (entry.imageCopy) {
+        doc.text(`Image Copy: ${entry.imageCopy}`, 14, yPos, { maxWidth: 180 });
+        yPos += doc.getTextDimensions(entry.imageCopy, { maxWidth: 180 }).h + 4;
+      }
+
+      if (entry.reelCopy) {
+        doc.text(`Reel Script: ${entry.reelCopy}`, 14, yPos, { maxWidth: 180 });
+        yPos += doc.getTextDimensions(entry.reelCopy, { maxWidth: 180 }).h + 4;
+      }
+
+      doc.text(`Caption: ${entry.caption}`, 14, yPos, { maxWidth: 180 });
+      yPos += doc.getTextDimensions(entry.caption, { maxWidth: 180 }).h + 4;
+
+      doc.text(`Hashtags: ${entry.hashtags.join(" ")}`, 14, yPos, { maxWidth: 180 });
+      yPos += 15;
+    });
+
+    doc.save("content-calendar.pdf");
+
+    toast({
+      title: "PDF Exported",
+      description: "Content calendar has been downloaded as PDF.",
+    });
+  };
 
   return (
     <AnalysisCard
@@ -129,19 +243,31 @@ export function ContentCalendarCard({ data, delay = 0 }: ContentCalendarCardProp
       className="lg:col-span-2"
     >
       <div className="space-y-4">
-        <div className="flex flex-wrap gap-2">
-          <Badge variant="outline" className="bg-blue-500/10 text-blue-400 border-blue-500/20">
-            <Image className="h-3 w-3 mr-1" />
-            {staticPosts.length} Static
-          </Badge>
-          <Badge variant="outline" className="bg-purple-500/10 text-purple-400 border-purple-500/20">
-            <Layers className="h-3 w-3 mr-1" />
-            {carousels.length} Carousels
-          </Badge>
-          <Badge variant="outline" className="bg-pink-500/10 text-pink-400 border-pink-500/20">
-            <Video className="h-3 w-3 mr-1" />
-            {reels.length} Reels
-          </Badge>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap gap-2">
+            <Badge variant="outline" className="bg-blue-500/10 text-blue-400 border-blue-500/20">
+              <Image className="h-3 w-3 mr-1" />
+              {staticPosts.length} Static
+            </Badge>
+            <Badge variant="outline" className="bg-purple-500/10 text-purple-400 border-purple-500/20">
+              <Layers className="h-3 w-3 mr-1" />
+              {carousels.length} Carousels
+            </Badge>
+            <Badge variant="outline" className="bg-pink-500/10 text-pink-400 border-pink-500/20">
+              <Video className="h-3 w-3 mr-1" />
+              {reels.length} Reels
+            </Badge>
+          </div>
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={exportToCSV} className="gap-1">
+              <Download className="h-4 w-4" />
+              CSV
+            </Button>
+            <Button variant="outline" size="sm" onClick={exportToPDF} className="gap-1">
+              <FileText className="h-4 w-4" />
+              PDF
+            </Button>
+          </div>
         </div>
 
         <Tabs defaultValue="all" className="w-full">
