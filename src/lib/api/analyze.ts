@@ -11,32 +11,47 @@ export interface ContentCalendarEntry {
   hashtags: string[];
 }
 
+export interface BioVariant {
+  bio: string;
+  characterCount: number;
+  cta: string;
+  linkSuggestion: string;
+  rationale: string;
+}
+
+export interface HashtagItem { tag: string; estimatedPosts: string; note: string; }
+
+export interface ContentBucket {
+  name: string;
+  allocation: number;
+  purpose: string;
+  sampleIdeas: string[];
+}
+
+export interface PinterestIdea {
+  title: string;
+  description: string;
+  targetKeyword: string;
+  board: string;
+  pinType: string;
+}
+
+export interface StoryIdea {
+  type: string;
+  hook: string;
+  frames: string[];
+  cta: string;
+  stickers: string[];
+}
+
 export interface BrandAnalysis {
   brandSummary: string;
-  contentGap: {
-    title: string;
-    gaps: string[];
-    recommendations: string[];
-  };
-  keywordGap: {
-    title: string;
-    missingKeywords: string[];
-    suggestedHashtags: string[];
-    recommendations: string[];
-  };
-  swot: {
-    strengths: string[];
-    weaknesses: string[];
-    opportunities: string[];
-    threats: string[];
-  };
+  contentGap: { title: string; gaps: string[]; recommendations: string[]; };
+  keywordGap: { title: string; missingKeywords: string[]; suggestedHashtags: string[]; recommendations: string[]; };
+  swot: { strengths: string[]; weaknesses: string[]; opportunities: string[]; threats: string[]; };
   competitors: {
     title: string;
-    competitors: Array<{
-      name: string;
-      strength: string;
-      weakness: string;
-    }>;
+    competitors: Array<{ name: string; strength: string; weakness: string; followers?: string; keyTactic?: string; }>;
     recommendations: string[];
   };
   growthStrategy: {
@@ -47,24 +62,25 @@ export interface BrandAnalysis {
     projectedGrowth: string;
   };
   engagementOptimization: {
-    title: string;
-    currentIssues: string[];
-    recommendations: string[];
-    bestPostingTimes: string[];
+    title: string; currentIssues: string[]; recommendations: string[]; bestPostingTimes: string[];
   };
   scopeOfWork: {
     title: string;
-    services: Array<{
-      service: string;
-      description: string;
-      priority: string;
-    }>;
+    services: Array<{ service: string; description: string; priority: string; }>;
     estimatedTimeline: string;
   };
-  contentCalendar?: {
-    title: string;
-    entries: ContentCalendarEntry[];
+  bioRecommendations?: {
+    title: string; currentBioCritique?: string; variants: BioVariant[];
   };
+  hashtagStrategy?: {
+    title: string;
+    mega: HashtagItem[]; macro: HashtagItem[]; micro: HashtagItem[]; branded: HashtagItem[];
+    usageTips: string[];
+  };
+  contentBuckets?: { title: string; buckets: ContentBucket[]; };
+  pinterestIdeas?: { title: string; ideas: PinterestIdea[]; };
+  storyIdeas?: { title: string; ideas: StoryIdea[]; };
+  contentCalendar?: { title: string; entries: ContentCalendarEntry[]; };
   rawAnalysis?: string;
 }
 
@@ -86,22 +102,27 @@ export interface InstagramData {
   engagementRate?: number;
 }
 
+export interface AnalyzeOptions {
+  competitors?: string[];
+  customInstructions?: string;
+}
+
 export async function analyzeBrand(
-  brandName: string, 
+  brandName: string,
   instagramHandle?: string,
-  instagramData?: InstagramData
+  instagramData?: InstagramData,
+  options?: AnalyzeOptions
 ): Promise<AnalyzeResponse> {
   const { data, error } = await supabase.functions.invoke<AnalyzeResponse>("analyze-brand", {
-    body: { brandName, instagramHandle, instagramData },
+    body: {
+      brandName,
+      instagramHandle,
+      instagramData,
+      competitors: options?.competitors,
+      customInstructions: options?.customInstructions,
+    },
   });
-
-  if (error) {
-    throw new Error(error.message);
-  }
-
-  if (!data) {
-    throw new Error("No data received from analysis");
-  }
-
+  if (error) throw new Error(error.message);
+  if (!data) throw new Error("No data received");
   return data;
 }
