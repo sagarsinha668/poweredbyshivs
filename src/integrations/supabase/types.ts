@@ -14,7 +14,74 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      analyses: {
+        Row: {
+          analysis_json: Json
+          brand_name: string
+          created_at: string
+          id: string
+          instagram_data: Json | null
+          instagram_handle: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          analysis_json: Json
+          brand_name: string
+          created_at?: string
+          id?: string
+          instagram_data?: Json | null
+          instagram_handle?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          analysis_json?: Json
+          brand_name?: string
+          created_at?: string
+          id?: string
+          instagram_data?: Json | null
+          instagram_handle?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      chat_messages: {
+        Row: {
+          analysis_id: string
+          content: string
+          created_at: string
+          id: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          analysis_id: string
+          content: string
+          created_at?: string
+          id?: string
+          role: string
+          user_id: string
+        }
+        Update: {
+          analysis_id?: string
+          content?: string
+          created_at?: string
+          id?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_messages_analysis_id_fkey"
+            columns: ["analysis_id"]
+            isOneToOne: false
+            referencedRelation: "analyses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
