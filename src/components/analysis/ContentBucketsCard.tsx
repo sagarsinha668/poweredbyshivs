@@ -10,7 +10,7 @@ interface Props {
 
 export function ContentBucketsCard({ data, delay }: Props) {
   return (
-    <AnalysisCard title={data.title || "Content Buckets"} icon={LayoutGrid} delay={delay} className="lg:col-span-2">
+    <AnalysisCard title={data.title || "Content Buckets"} icon={<LayoutGrid className="h-5 w-5" />} delay={delay} className="lg:col-span-2">
       <div className="grid md:grid-cols-2 gap-4">
         {data.buckets?.map((b, i) => (
           <div key={i} className="p-4 rounded-lg bg-background/50 border border-border/50">

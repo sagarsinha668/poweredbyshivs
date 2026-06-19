@@ -18,7 +18,7 @@ export function BioRecommendationCard({ data, delay }: Props) {
   };
 
   return (
-    <AnalysisCard title={data.title || "Bio Recommendations"} icon={User} delay={delay} className="lg:col-span-2">
+    <AnalysisCard title={data.title || "Bio Recommendations"} icon={<User className="h-5 w-5" />} delay={delay} className="lg:col-span-2">
       {data.currentBioCritique && (
         <p className="text-sm text-muted-foreground mb-4 italic border-l-2 border-primary/40 pl-3">
           {data.currentBioCritique}

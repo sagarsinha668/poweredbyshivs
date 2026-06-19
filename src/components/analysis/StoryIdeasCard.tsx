@@ -10,7 +10,7 @@ interface Props {
 
 export function StoryIdeasCard({ data, delay }: Props) {
   return (
-    <AnalysisCard title={data.title || "Story Ideas"} icon={BookOpen} delay={delay} className="lg:col-span-2">
+    <AnalysisCard title={data.title || "Story Ideas"} icon={<BookOpen className="h-5 w-5" />} delay={delay} className="lg:col-span-2">
       <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-3">
         {data.ideas?.map((s, i) => (
           <div key={i} className="p-3 rounded-lg bg-background/50 border border-border/50">

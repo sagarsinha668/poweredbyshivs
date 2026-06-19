@@ -10,7 +10,7 @@ interface Props {
 
 export function PinterestIdeasCard({ data, delay }: Props) {
   return (
-    <AnalysisCard title={data.title || "Pinterest Ideas"} icon={Pin} delay={delay} className="lg:col-span-2">
+    <AnalysisCard title={data.title || "Pinterest Ideas"} icon={<Pin className="h-5 w-5" />} delay={delay} className="lg:col-span-2">
       <div className="grid md:grid-cols-2 gap-3">
         {data.ideas?.map((p, i) => (
           <div key={i} className="p-3 rounded-lg bg-background/50 border border-border/50">

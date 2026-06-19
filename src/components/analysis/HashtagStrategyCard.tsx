@@ -38,7 +38,7 @@ export function HashtagStrategyCard({ data, delay }: Props) {
   return (
     <AnalysisCard
       title={data.title || "Hashtag Strategy"}
-      icon={Hash}
+      icon={<Hash className="h-5 w-5" />}
       delay={delay}
       className="lg:col-span-2"
       actions={<Button size="sm" variant="outline" onClick={copyAll} className="gap-1"><Copy className="h-3 w-3" /> Copy all</Button>}
