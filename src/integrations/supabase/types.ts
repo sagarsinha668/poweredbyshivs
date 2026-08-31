@@ -14,6 +14,44 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_snapshots: {
+        Row: {
+          account_id: string | null
+          captured_at: string
+          followers_count: number | null
+          follows_count: number | null
+          id: string
+          media_count: number | null
+          owner_id: string
+        }
+        Insert: {
+          account_id?: string | null
+          captured_at?: string
+          followers_count?: number | null
+          follows_count?: number | null
+          id?: string
+          media_count?: number | null
+          owner_id: string
+        }
+        Update: {
+          account_id?: string | null
+          captured_at?: string
+          followers_count?: number | null
+          follows_count?: number | null
+          id?: string
+          media_count?: number | null
+          owner_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_snapshots_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "instagram_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       analyses: {
         Row: {
           analysis_json: Json
@@ -78,6 +116,322 @@ export type Database = {
             columns: ["analysis_id"]
             isOneToOne: false
             referencedRelation: "analyses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      clients: {
+        Row: {
+          color: string | null
+          created_at: string
+          id: string
+          instagram_handle: string | null
+          name: string
+          notes: string | null
+          owner_id: string
+          updated_at: string
+        }
+        Insert: {
+          color?: string | null
+          created_at?: string
+          id?: string
+          instagram_handle?: string | null
+          name: string
+          notes?: string | null
+          owner_id: string
+          updated_at?: string
+        }
+        Update: {
+          color?: string | null
+          created_at?: string
+          id?: string
+          instagram_handle?: string | null
+          name?: string
+          notes?: string | null
+          owner_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      instagram_accounts: {
+        Row: {
+          access_token: string | null
+          client_id: string | null
+          created_at: string
+          followers_count: number | null
+          follows_count: number | null
+          id: string
+          ig_user_id: string
+          media_count: number | null
+          owner_id: string
+          page_id: string | null
+          page_name: string | null
+          profile_picture_url: string | null
+          status: string
+          token_expires_at: string | null
+          updated_at: string
+          username: string
+        }
+        Insert: {
+          access_token?: string | null
+          client_id?: string | null
+          created_at?: string
+          followers_count?: number | null
+          follows_count?: number | null
+          id?: string
+          ig_user_id: string
+          media_count?: number | null
+          owner_id: string
+          page_id?: string | null
+          page_name?: string | null
+          profile_picture_url?: string | null
+          status?: string
+          token_expires_at?: string | null
+          updated_at?: string
+          username: string
+        }
+        Update: {
+          access_token?: string | null
+          client_id?: string | null
+          created_at?: string
+          followers_count?: number | null
+          follows_count?: number | null
+          id?: string
+          ig_user_id?: string
+          media_count?: number | null
+          owner_id?: string
+          page_id?: string | null
+          page_name?: string | null
+          profile_picture_url?: string | null
+          status?: string
+          token_expires_at?: string | null
+          updated_at?: string
+          username?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "instagram_accounts_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      media_assets: {
+        Row: {
+          client_id: string | null
+          created_at: string
+          height: number | null
+          id: string
+          media_type: string
+          owner_id: string
+          prompt: string | null
+          source: string
+          storage_path: string
+          tags: string[] | null
+          width: number | null
+        }
+        Insert: {
+          client_id?: string | null
+          created_at?: string
+          height?: number | null
+          id?: string
+          media_type?: string
+          owner_id: string
+          prompt?: string | null
+          source?: string
+          storage_path: string
+          tags?: string[] | null
+          width?: number | null
+        }
+        Update: {
+          client_id?: string | null
+          created_at?: string
+          height?: number | null
+          id?: string
+          media_type?: string
+          owner_id?: string
+          prompt?: string | null
+          source?: string
+          storage_path?: string
+          tags?: string[] | null
+          width?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "media_assets_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      post_metrics: {
+        Row: {
+          comments: number | null
+          engagement_rate: number | null
+          fetched_at: string
+          id: string
+          ig_media_id: string | null
+          impressions: number | null
+          likes: number | null
+          owner_id: string
+          post_id: string | null
+          reach: number | null
+          saves: number | null
+          shares: number | null
+        }
+        Insert: {
+          comments?: number | null
+          engagement_rate?: number | null
+          fetched_at?: string
+          id?: string
+          ig_media_id?: string | null
+          impressions?: number | null
+          likes?: number | null
+          owner_id: string
+          post_id?: string | null
+          reach?: number | null
+          saves?: number | null
+          shares?: number | null
+        }
+        Update: {
+          comments?: number | null
+          engagement_rate?: number | null
+          fetched_at?: string
+          id?: string
+          ig_media_id?: string | null
+          impressions?: number | null
+          likes?: number | null
+          owner_id?: string
+          post_id?: string | null
+          reach?: number | null
+          saves?: number | null
+          shares?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "post_metrics_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "scheduled_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          display_name: string | null
+          id: string
+          plan: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          display_name?: string | null
+          id: string
+          plan?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          plan?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      scheduled_posts: {
+        Row: {
+          account_id: string | null
+          analysis_id: string | null
+          caption: string
+          client_id: string | null
+          created_at: string
+          error_message: string | null
+          hashtags: string[] | null
+          id: string
+          ig_media_id: string | null
+          media_paths: string[] | null
+          owner_id: string
+          permalink: string | null
+          post_type: string
+          published_at: string | null
+          retry_count: number
+          scheduled_at: string | null
+          status: string
+          timezone: string | null
+          title: string | null
+          updated_at: string
+        }
+        Insert: {
+          account_id?: string | null
+          analysis_id?: string | null
+          caption?: string
+          client_id?: string | null
+          created_at?: string
+          error_message?: string | null
+          hashtags?: string[] | null
+          id?: string
+          ig_media_id?: string | null
+          media_paths?: string[] | null
+          owner_id: string
+          permalink?: string | null
+          post_type?: string
+          published_at?: string | null
+          retry_count?: number
+          scheduled_at?: string | null
+          status?: string
+          timezone?: string | null
+          title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          account_id?: string | null
+          analysis_id?: string | null
+          caption?: string
+          client_id?: string | null
+          created_at?: string
+          error_message?: string | null
+          hashtags?: string[] | null
+          id?: string
+          ig_media_id?: string | null
+          media_paths?: string[] | null
+          owner_id?: string
+          permalink?: string | null
+          post_type?: string
+          published_at?: string | null
+          retry_count?: number
+          scheduled_at?: string | null
+          status?: string
+          timezone?: string | null
+          title?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scheduled_posts_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "instagram_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scheduled_posts_analysis_id_fkey"
+            columns: ["analysis_id"]
+            isOneToOne: false
+            referencedRelation: "analyses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scheduled_posts_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
             referencedColumns: ["id"]
           },
         ]
