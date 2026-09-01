@@ -218,6 +218,36 @@ export type Database = {
           },
         ]
       }
+      job_state: {
+        Row: {
+          created_at: string
+          last_run_at: string | null
+          locked_until: string | null
+          name: string
+          paused_reason: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          last_run_at?: string | null
+          locked_until?: string | null
+          name: string
+          paused_reason?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          last_run_at?: string | null
+          locked_until?: string | null
+          name?: string
+          paused_reason?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       media_assets: {
         Row: {
           client_id: string | null
