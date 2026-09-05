@@ -95,7 +95,9 @@ export function AnalysisDashboard({ analysis, brandName, instagramData, onReset,
         {analysis.storyIdeas && <StoryIdeasCard data={analysis.storyIdeas} delay={650} />}
         {analysis.pinterestIdeas && <PinterestIdeasCard data={analysis.pinterestIdeas} delay={700} />}
         {analysis.scopeOfWork && <ScopeOfWorkCard data={analysis.scopeOfWork} delay={750} />}
-        {analysis.contentCalendar && <ContentCalendarCard data={analysis.contentCalendar} delay={800} />}
+        {analysis.contentCalendar && (
+          <ContentCalendarCard data={analysis.contentCalendar} delay={800} analysisId={analysisId} />
+        )}
         <AnalysisChat analysis={analysis} brandName={brandName} analysisId={analysisId} isAuthed={!!isAuthed} />
       </div>
     </div>
