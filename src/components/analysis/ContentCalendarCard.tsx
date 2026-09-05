@@ -122,7 +122,7 @@ function CalendarEntry({ entry }: { entry: ContentCalendarEntry }) {
   );
 }
 
-export function ContentCalendarCard({ data, delay = 0 }: ContentCalendarCardProps) {
+export function ContentCalendarCard({ data, delay = 0, analysisId }: ContentCalendarCardProps) {
   const { toast } = useToast();
   const staticPosts = data.entries.filter((e) => e.type === "static");
   const carousels = data.entries.filter((e) => e.type === "carousel");
