@@ -259,6 +259,7 @@ export function ContentCalendarCard({ data, delay = 0 }: ContentCalendarCardProp
             </Badge>
           </div>
           <div className="flex gap-2">
+            <SendCalendarToQueue entries={data.entries} analysisId={analysisId} />
             <Button variant="outline" size="sm" onClick={exportToCSV} className="gap-1">
               <Download className="h-4 w-4" />
               CSV
