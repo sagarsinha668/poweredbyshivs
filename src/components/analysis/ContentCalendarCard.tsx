@@ -9,6 +9,7 @@ import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import { SendCalendarToQueue } from "@/components/manager/SendCalendarToQueue";
 
 interface ContentCalendarCardProps {
   data: {
@@ -16,6 +17,7 @@ interface ContentCalendarCardProps {
     entries: ContentCalendarEntry[];
   };
   delay?: number;
+  analysisId?: string | null;
 }
 
 const typeConfig = {
@@ -120,7 +122,7 @@ function CalendarEntry({ entry }: { entry: ContentCalendarEntry }) {
   );
 }
 
-export function ContentCalendarCard({ data, delay = 0 }: ContentCalendarCardProps) {
+export function ContentCalendarCard({ data, delay = 0, analysisId }: ContentCalendarCardProps) {
   const { toast } = useToast();
   const staticPosts = data.entries.filter((e) => e.type === "static");
   const carousels = data.entries.filter((e) => e.type === "carousel");
@@ -259,6 +261,7 @@ export function ContentCalendarCard({ data, delay = 0 }: ContentCalendarCardProp
             </Badge>
           </div>
           <div className="flex gap-2">
+            <SendCalendarToQueue entries={data.entries} analysisId={analysisId} />
             <Button variant="outline" size="sm" onClick={exportToCSV} className="gap-1">
               <Download className="h-4 w-4" />
               CSV

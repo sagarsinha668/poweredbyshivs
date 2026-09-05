@@ -7,7 +7,7 @@ import { scrapeInstagramProfile } from "@/lib/api/instagram";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
-import { Instagram, TrendingUp, Target, Users, Sparkles, LogIn, LogOut, FolderOpen } from "lucide-react";
+import { Instagram, TrendingUp, Target, Users, Sparkles, LogIn, LogOut, FolderOpen, LayoutDashboard } from "lucide-react";
 
 const Index = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -91,6 +91,7 @@ const Index = () => {
     <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
       {userId ? (
         <>
+          <Link to="/dashboard"><Button size="sm" className="gap-1"><LayoutDashboard className="h-4 w-4" /> Manager dashboard</Button></Link>
           <Link to="/my-analyses"><Button size="sm" variant="outline" className="gap-1"><FolderOpen className="h-4 w-4" /> My Analyses</Button></Link>
           <Button size="sm" variant="ghost" onClick={signOut} className="gap-1"><LogOut className="h-4 w-4" /> Sign out</Button>
         </>
