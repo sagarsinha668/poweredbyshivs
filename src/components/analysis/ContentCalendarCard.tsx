@@ -9,6 +9,7 @@ import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import { SendCalendarToQueue } from "@/components/manager/SendCalendarToQueue";
 
 interface ContentCalendarCardProps {
   data: {
@@ -16,6 +17,7 @@ interface ContentCalendarCardProps {
     entries: ContentCalendarEntry[];
   };
   delay?: number;
+  analysisId?: string | null;
 }
 
 const typeConfig = {
