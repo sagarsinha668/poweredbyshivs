@@ -162,6 +162,13 @@ serve(async (req) => {
           .maybeSingle();
         if (!account) throw new Error("No Instagram account linked to this post");
 
+        // Autopilot: create the visual with AI when nothing was attached
+        if ((post.media_paths ?? []).length === 0 && post.autopilot && post.post_type !== "reel") {
+          const { media_paths } = await generateAndAttachImage(admin, post);
+          post.media_paths = media_paths;
+          post.post_type = "image";
+        }
+
         const { igMediaId, permalink } = await publishPost(post, account);
         await admin
           .from("scheduled_posts")
