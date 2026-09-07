@@ -132,7 +132,8 @@ serve(async (req) => {
     let query = admin
       .from("scheduled_posts")
       .select("*")
-      .in("status", ["scheduled", "failed"])
+      // autopilot drafts publish themselves at their slot, even if nobody touched them
+      .or("status.in.(scheduled,failed),and(status.eq.draft,autopilot.is.true)")
       .lt("retry_count", 3)
       .order("scheduled_at", { ascending: true })
       .limit(BATCH);
