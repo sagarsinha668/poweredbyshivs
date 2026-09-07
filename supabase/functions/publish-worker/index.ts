@@ -183,6 +183,16 @@ serve(async (req) => {
         results.push({ id: post.id, published: igMediaId });
       } catch (e) {
         const msg = e instanceof Error ? e.message : "Publish failed";
+        // AI credits/policy blocked → pause the whole automation instead of burning retries
+        if (e instanceof AiBlockedError && (e.status === 402 || e.status === 403)) {
+          await admin
+            .from("job_state")
+            .update({ status: "paused", paused_reason: msg, locked_until: null })
+            .eq("name", JOB);
+          await admin.from("scheduled_posts").update({ status: "draft", error_message: msg }).eq("id", post.id);
+          results.push({ id: post.id, paused: msg });
+          break;
+        }
         await admin
           .from("scheduled_posts")
           .update({
