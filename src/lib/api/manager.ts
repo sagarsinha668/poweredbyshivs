@@ -53,6 +53,8 @@ export interface ScheduledPost {
   permalink: string | null;
   error_message: string | null;
   retry_count: number;
+  autopilot: boolean;
+  image_prompt: string | null;
   published_at: string | null;
   created_at: string;
 }
@@ -212,6 +214,25 @@ export async function publishNow(postId: string) {
   return first?.published ?? null;
 }
 
+export async function generatePostImage(postId: string, prompt?: string) {
+  const { data, error } = await supabase.functions.invoke("generate-post-image", { body: { postId, prompt } });
+  if (error) throw new Error(error.message);
+  const res = data as { path?: string; error?: string };
+  if (res?.error) throw new Error(res.error);
+  return res.path!;
+}
+
+export async function setAutopilot(id: string, on: boolean) {
+  await updatePost(id, { autopilot: on });
+}
+
+export async function setAutopilotForAll(ids: string[], on: boolean) {
+  if (ids.length === 0) return 0;
+  const { error } = await supabase.from("scheduled_posts").update({ autopilot: on } as never).in("id", ids);
+  if (error) throw error;
+  return ids.length;
+}
+
 export async function retryPost(id: string) {
   await updatePost(id, { status: "scheduled", retry_count: 0, error_message: null });
 }
@@ -249,7 +270,14 @@ export interface CalendarEntryLike {
 
 export async function sendCalendarToQueue(
   entries: CalendarEntryLike[],
-  opts: { accountId?: string | null; clientId?: string | null; analysisId?: string | null; startDate: Date; hour?: number },
+  opts: {
+    accountId?: string | null;
+    clientId?: string | null;
+    analysisId?: string | null;
+    startDate: Date;
+    hour?: number;
+    autopilot?: boolean;
+  },
 ) {
   const owner_id = await requireUserId();
   const hour = opts.hour ?? 11;
@@ -269,6 +297,7 @@ export async function sendCalendarToQueue(
       hashtags: e.hashtags ?? [],
       scheduled_at: when.toISOString(),
       status: "draft",
+      autopilot: opts.autopilot ?? false,
     };
   });
   const { error } = await supabase.from("scheduled_posts").insert(rows as never);
