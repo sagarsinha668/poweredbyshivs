@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { listAccounts, sendCalendarToQueue, CalendarEntryLike, IgAccount } from "@/lib/api/manager";
+import { Switch } from "@/components/ui/switch";
 import { CalendarPlus, Loader2 } from "lucide-react";
 
 export function SendCalendarToQueue({
@@ -22,6 +23,7 @@ export function SendCalendarToQueue({
   const [accountId, setAccountId] = useState("");
   const [startDate, setStartDate] = useState(() => new Date(Date.now() + 86400000).toISOString().slice(0, 10));
   const [hour, setHour] = useState("11");
+  const [autopilot, setAutopilot] = useState(true);
   const [saving, setSaving] = useState(false);
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -49,6 +51,7 @@ export function SendCalendarToQueue({
         analysisId: analysisId ?? null,
         startDate: new Date(`${startDate}T00:00:00`),
         hour: Number(hour),
+        autopilot,
       });
       setOpen(false);
       toast({ title: `${count} posts added as drafts`, description: "Attach media in the scheduler, then queue them." });
@@ -89,9 +92,14 @@ export function SendCalendarToQueue({
               <Input id="hourf" type="number" min={0} max={23} value={hour} onChange={(e) => setHour(e.target.value)} />
             </div>
           </div>
-          <p className="text-xs text-muted-foreground">
-            Each idea becomes a draft post one day apart. Add an image or reel to a draft in the scheduler and it will publish automatically at its slot.
-          </p>
+          <label className="flex items-start gap-3 rounded-md border p-3">
+            <Switch checked={autopilot} onCheckedChange={setAutopilot} />
+            <span className="text-xs text-muted-foreground">
+              <span className="block text-sm font-medium text-foreground">Full autopilot</span>
+              Each idea posts itself at its slot. If you haven't attached a visual, AI creates one from the idea and hook first —
+              so nothing is ever missed.
+            </span>
+          </label>
           <Button className="w-full" onClick={send} disabled={saving}>
             {saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />} Add {entries.length} posts
           </Button>

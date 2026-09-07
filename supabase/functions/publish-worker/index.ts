@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { generateAndAttachImage, AiBlockedError } from "../_shared/aiImage.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -131,7 +132,8 @@ serve(async (req) => {
     let query = admin
       .from("scheduled_posts")
       .select("*")
-      .in("status", ["scheduled", "failed"])
+      // autopilot drafts publish themselves at their slot, even if nobody touched them
+      .or("status.in.(scheduled,failed),and(status.eq.draft,autopilot.is.true)")
       .lt("retry_count", 3)
       .order("scheduled_at", { ascending: true })
       .limit(BATCH);
@@ -160,6 +162,13 @@ serve(async (req) => {
           .maybeSingle();
         if (!account) throw new Error("No Instagram account linked to this post");
 
+        // Autopilot: create the visual with AI when nothing was attached
+        if ((post.media_paths ?? []).length === 0 && post.autopilot && post.post_type !== "reel") {
+          const { media_paths } = await generateAndAttachImage(admin, post);
+          post.media_paths = media_paths;
+          post.post_type = "image";
+        }
+
         const { igMediaId, permalink } = await publishPost(post, account);
         await admin
           .from("scheduled_posts")
@@ -174,6 +183,16 @@ serve(async (req) => {
         results.push({ id: post.id, published: igMediaId });
       } catch (e) {
         const msg = e instanceof Error ? e.message : "Publish failed";
+        // AI credits/policy blocked → pause the whole automation instead of burning retries
+        if (e instanceof AiBlockedError && (e.status === 402 || e.status === 403)) {
+          await admin
+            .from("job_state")
+            .update({ status: "paused", paused_reason: msg, locked_until: null })
+            .eq("name", JOB);
+          await admin.from("scheduled_posts").update({ status: "draft", error_message: msg }).eq("id", post.id);
+          results.push({ id: post.id, paused: msg });
+          break;
+        }
         await admin
           .from("scheduled_posts")
           .update({

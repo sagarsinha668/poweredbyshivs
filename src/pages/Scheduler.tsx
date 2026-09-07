@@ -12,9 +12,10 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import {
   listAccounts, listMedia, listPosts, createPost, updatePost, deletePost, publishNow, retryPost,
-  signedMediaUrl, IgAccount, MediaAsset, ScheduledPost,
+  signedMediaUrl, generatePostImage, setAutopilot, setAutopilotForAll, IgAccount, MediaAsset, ScheduledPost,
 } from "@/lib/api/manager";
-import { Plus, Send, Trash2, RotateCcw, CalendarClock, ExternalLink, Loader2 } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { Plus, Send, Trash2, RotateCcw, CalendarClock, ExternalLink, Loader2, Sparkles, Bot } from "lucide-react";
 
 const statusTone: Record<string, string> = {
   draft: "bg-muted text-muted-foreground",
@@ -95,6 +96,35 @@ const Scheduler = () => {
     load();
   };
 
+  const makeImage = async (p: ScheduledPost) => {
+    setBusyId(p.id);
+    try {
+      await generatePostImage(p.id);
+      toast({ title: "AI image created", description: "Attached to this post and saved in your media library." });
+      load();
+    } catch (e) {
+      toast({ title: "Image generation failed", description: e instanceof Error ? e.message : "Unknown error", variant: "destructive" });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const toggleAuto = async (p: ScheduledPost) => {
+    await setAutopilot(p.id, !p.autopilot);
+    load();
+  };
+
+  const autopilotAll = async () => {
+    const ids = posts.filter((p) => p.status === "draft" && !p.autopilot).map((p) => p.id);
+    if (ids.length === 0) {
+      toast({ title: "Every draft is already on autopilot" });
+      return;
+    }
+    await setAutopilotForAll(ids, true);
+    toast({ title: `${ids.length} drafts on autopilot`, description: "They post themselves at their slot, with an AI image if none is attached." });
+    load();
+  };
+
   const publish = async (p: ScheduledPost) => {
     setBusyId(p.id);
     try {
@@ -112,8 +142,12 @@ const Scheduler = () => {
   return (
     <ManagerLayout
       title="Scheduler & queue"
-      description="Assign a date to every post — the worker publishes it automatically within 5 minutes of its slot."
+      description="Every post publishes itself within 5 minutes of its slot. Autopilot posts even create their own AI image if you forget."
       actions={
+        <div className="flex gap-2">
+        <Button size="sm" variant="outline" onClick={autopilotAll}>
+          <Bot className="h-4 w-4 mr-2" /> Autopilot all drafts
+        </Button>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild><Button size="sm"><Plus className="h-4 w-4 mr-2" /> New post</Button></DialogTrigger>
           <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
@@ -186,6 +220,7 @@ const Scheduler = () => {
             </div>
           </DialogContent>
         </Dialog>
+        </div>
       }
     >
       <Tabs value={filter} onValueChange={setFilter} className="mb-6">
@@ -231,7 +266,19 @@ const Scheduler = () => {
                     </div>
                   )}
                   {p.error_message && <p className="text-xs text-destructive">{p.error_message}</p>}
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {p.status !== "published" && (
+                      <label className="flex items-center gap-2 text-xs text-muted-foreground mr-1">
+                        <Switch checked={p.autopilot} onCheckedChange={() => toggleAuto(p)} />
+                        Autopilot
+                      </label>
+                    )}
+                    {p.status !== "published" && p.post_type !== "reel" && (
+                      <Button size="sm" variant="outline" onClick={() => makeImage(p)} disabled={busyId === p.id}>
+                        {busyId === p.id ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Sparkles className="h-4 w-4 mr-2" />}
+                        AI image
+                      </Button>
+                    )}
                     {p.status === "draft" && (
                       <Button size="sm" variant="outline" onClick={() => schedule(p)}>
                         <CalendarClock className="h-4 w-4 mr-2" /> Queue
