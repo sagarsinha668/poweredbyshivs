@@ -379,6 +379,7 @@ export type Database = {
         Row: {
           account_id: string | null
           analysis_id: string | null
+          autopilot: boolean
           caption: string
           client_id: string | null
           created_at: string
@@ -386,6 +387,7 @@ export type Database = {
           hashtags: string[] | null
           id: string
           ig_media_id: string | null
+          image_prompt: string | null
           media_paths: string[] | null
           owner_id: string
           permalink: string | null
@@ -401,6 +403,7 @@ export type Database = {
         Insert: {
           account_id?: string | null
           analysis_id?: string | null
+          autopilot?: boolean
           caption?: string
           client_id?: string | null
           created_at?: string
@@ -408,6 +411,7 @@ export type Database = {
           hashtags?: string[] | null
           id?: string
           ig_media_id?: string | null
+          image_prompt?: string | null
           media_paths?: string[] | null
           owner_id: string
           permalink?: string | null
@@ -423,6 +427,7 @@ export type Database = {
         Update: {
           account_id?: string | null
           analysis_id?: string | null
+          autopilot?: boolean
           caption?: string
           client_id?: string | null
           created_at?: string
@@ -430,6 +435,7 @@ export type Database = {
           hashtags?: string[] | null
           id?: string
           ig_media_id?: string | null
+          image_prompt?: string | null
           media_paths?: string[] | null
           owner_id?: string
           permalink?: string | null
